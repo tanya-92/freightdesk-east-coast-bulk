@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load fmt %}
+
+{% block title %}Voyage & Landed Cost — FreightDesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Voyage Freight &amp; Landed-Cost Calculator</h1>
+    <p class="page-subtitle">Transparent TCE + bunker + port cost economics across East Coast India ports with draft constraints.</p>
+  </div>
+  <div class="no-print">
+    <span class="meta-pill"><span class="meta-label">Spot Actual BDI</span> <strong class="mono">{{ latest_bdi|pts:0 }}</strong></span>
+    <span class="meta-pill"><span class="meta-label">Brent</span> <strong class="mono">{{ brent_val|usd:2 }}/bbl</strong></span>
+    <span class="meta-pill"><span class="meta-label">FX</span> <strong class="mono">₹{{ usd_inr_val|floatformat:2 }}</strong></span>
+  </div>
+</div>
+
+<div class="grid-2col-form">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Stem &amp; Charter Inputs</h2>
+      <span class="tag">Draft Validated</span>
+    </div>
+
+    <form method="post"
+          action="/voyage/"
+          hx-post="/voyage/"
+          hx-target="#voyage-result-panel"
+          hx-swap="outerHTML"
+          class="form-stack">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="field-errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.load_port.id_for_label }}">Load Port</label>
+        {{ form.load_port }}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.discharge_port.id_for_label }}">East Coast Discharge Port</label>
+        {{ form.discharge_port }}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.vessel_class.id_for_label }}">Vessel Class</label>
+        {{ form.vessel_class }}
+        {% if form.vessel_class.errors %}
+          <div class="field-errors">{{ form.vessel_class.errors }}</div>
+        {% endif %}
+        <div id="vessel-draft-help" class="field-help">Incompatible vessel classes are blocked by berth draft limits.</div>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.cargo_tonnes.id_for_label }}">Cargo Parcel (mt)</label>
+          {{ form.cargo_tonnes }}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.fob_usd_mt.id_for_label }}">FOB Price (USD/mt)</label>
+          {{ form.fob_usd_mt }}
+        </div>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.arrival_month.id_for_label }}">Arrival Month</label>
+          {{ form.arrival_month }}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.bdi_source.id_for_label }}">BDI Basis</label>
+          {{ form.bdi_source }}
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.custom_bdi.id_for_label }}">Manual BDI (if selected)</label>
+        {{ form.custom_bdi }}
+        {% if form.custom_bdi.errors %}
+          <div class="field-errors">{{ form.custom_bdi.errors }}</div>
+        {% endif %}
+      </div>
+
+      <details class="collapsible">
+        <summary>Assumptions &amp; Overrides (TCE / VLSFO / Positioning)</summary>
+        <div class="form-stack mt-12">
+          <div class="field-row-2">
+            <div class="field-group">
+              <label class="field-label" for="{{ form.tce_override_usd_day.id_for_label }}">TCE Override ($/d)</label>
+              {{ form.tce_override_usd_day }}
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="{{ form.vlsfo_override_usd_mt.id_for_label }}">VLSFO Override ($/t)</label>
+              {{ form.vlsfo_override_usd_mt }}
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div class="field-group">
+              <label class="field-label" for="{{ form.positioning_factor.id_for_label }}">Positioning Factor</label>
+              {{ form.positioning_factor }}
+              <div class="field-help">1.0 laden leg; 1.75 round-trip.</div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="{{ form.port_cost_override_usd.id_for_label }}">Port Cost Override ($)</label>
+              {{ form.port_cost_override_usd }}
+            </div>
+          </div>
+          <button type="submit" name="reset_defaults" value="1" class="btn btn-sm">Reset Overrides to Default</button>
+        </div>
+      </details>
+
+      <button type="submit" class="btn btn-primary mt-12">Calculate Freight &amp; Landed Cost</button>
+    </form>
+  </div>
+
+  {% include "voyage/_voyage_result.html" %}
+</div>
+
+{% include "voyage/_voyage_comparison.html" %}
+
+{{ port_caps|json_script:"voyage-port-caps" }}
+{{ vessel_caps|json_script:"voyage-vessel-caps" }}
+{{ load_fobs|json_script:"voyage-load-fobs" }}
+<script>
+(function () {
+  var portEl = document.getElementById("id_discharge_port");
+  var vesselEl = document.getElementById("id_vessel_class");
+  var loadEl = document.getElementById("id_load_port");
+  var fobEl = document.getElementById("id_fob_usd_mt");
+  var cargoEl = document.getElementById("id_cargo_tonnes");
+  var helpEl = document.getElementById("vessel-draft-help");
+  var portCaps = JSON.parse(document.getElementById("voyage-port-caps").textContent || "{}");
+  var vesselCaps = JSON.parse(document.getElementById("voyage-vessel-caps").textContent || "{}");
+  var loadFobs = JSON.parse(document.getElementById("voyage-load-fobs").textContent || "{}");
+
+  function syncDraftLocks() {
+    if (!portEl || !vesselEl) return;
+    var p = portCaps[portEl.value];
+    if (!p) return;
+    Array.from(vesselEl.options).forEach(function (opt) {
+      var v = vesselCaps[opt.value];
+      if (!v) return;
+      var baseLabel = v.name;
+      if (v.rank > p.max_rank) {
+        opt.disabled = true;
+        opt.text = baseLabel + " [Blocked: " + p.name + " " + p.draft_m + "m draft]";
+        opt.title = "Blocked: " + p.name + " max vessel class is " + p.max_vessel_name + " (" + p.draft_m + "m draft).";
+      } else {
+        opt.disabled = false;
+        opt.text = baseLabel;
+        opt.title = "";
+      }
+    });
+    if (vesselEl.options[vesselEl.selectedIndex] && vesselEl.options[vesselEl.selectedIndex].disabled) {
+      var fallback = Array.from(vesselEl.options).find(function (o) { return !o.disabled; });
+      if (fallback) vesselEl.value = fallback.value;
+    }
+    var curV = vesselCaps[vesselEl.value];
+    if (helpEl && curV) {
+      var capTxt = p.max_cargo ? (", port cap " + p.max_cargo.toLocaleString() + " mt") : "";
+      helpEl.textContent = p.name + " max berth draft " + p.draft_m + "m (max " + p.max_vessel_name + capTxt + ").";
+    }
+  }
+
+  if (portEl) portEl.addEventListener("change", syncDraftLocks);
+  if (vesselEl) vesselEl.addEventListener("change", function () {
+    var v = vesselCaps[vesselEl.value];
+    var p = portCaps[portEl.value];
+    if (v && p && cargoEl) {
+      cargoEl.value = p.max_cargo ? Math.min(v.default_cargo, p.max_cargo) : v.default_cargo;
+    }
+  });
+  if (loadEl && fobEl) loadEl.addEventListener("change", function () {
+    if (loadFobs[loadEl.value]) fobEl.value = loadFobs[loadEl.value];
+  });
+  syncDraftLocks();
+})();
+</script>
+{% endblock %}

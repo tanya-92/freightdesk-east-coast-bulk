@@ -1,0 +1,7 @@
+{% if messages %}
+  {% for message in messages %}
+    <div class="{% if message.tags == 'error' %}field-errors{% elif message.tags == 'warning' %}notice-banner{% else %}success-banner{% endif %}">
+      <span>{{ message }}</span>
+    </div>
+  {% endfor %}
+{% endif %}

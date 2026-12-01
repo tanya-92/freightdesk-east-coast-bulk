@@ -1,0 +1,49 @@
+{% load fmt %}
+<header class="topbar">
+  <div class="topbar-meta">
+    <span class="meta-pill">
+      <span class="meta-label">Data as of</span>
+      <strong class="mono">{{ data_as_of|month }}</strong>
+    </span>
+    <span class="meta-pill">
+      <span class="meta-label">Latest BDI</span>
+      <strong class="mono">{{ latest_bdi|pts:0 }}</strong>
+    </span>
+    <span class="meta-pill">
+      <span class="meta-label">USD/INR</span>
+      <strong class="mono">{% if latest_usd_inr %}₹{{ latest_usd_inr|floatformat:2 }}{% else %}—{% endif %}</strong>
+    </span>
+    <span class="meta-pill">
+      <span class="meta-label">Trained</span>
+      <span class="mono">{% if model_trained_at %}{{ model_trained_at|date:"d M Y H:i" }} IST{% else %}Not trained{% endif %}</span>
+    </span>
+  </div>
+
+  <div class="topbar-controls no-print">
+    <form method="post" action="/preferences/" class="segmented">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="horizon" value="1" class="{% if ui_horizon == 1 %}is-selected{% endif %}">1M</button>
+      <button type="submit" name="horizon" value="3" class="{% if ui_horizon == 3 %}is-selected{% endif %}">3M</button>
+    </form>
+
+    <form method="post" action="/preferences/" class="segmented">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="currency" value="USD" class="{% if ui_currency == 'USD' %}is-selected{% endif %}">USD</button>
+      <button type="submit" name="currency" value="INR" class="{% if ui_currency == 'INR' %}is-selected{% endif %}">INR</button>
+    </form>
+
+    <form method="post" action="/theme/">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn btn-sm">
+        {% if ui_theme == 'dark' %}Light{% else %}Dark{% endif %}
+      </button>
+    </form>
+
+    {% if nav_active == 'desk' or nav_active == 'voyage' %}
+      <button type="button" class="btn btn-sm" onclick="window.print()">Print A4</button>
+    {% endif %}
+  </div>
+</header>

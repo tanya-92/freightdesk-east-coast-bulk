@@ -1,0 +1,44 @@
+<aside class="sidebar">
+  <div class="brand-mark">
+    <div class="brand-code">FD | ECI BULK</div>
+    <div class="brand-title">FreightDesk</div>
+    <div class="brand-sub">East Coast India Chartering</div>
+  </div>
+
+  <div class="nav-group-label">Desk Operations</div>
+  <a href="/" class="nav-link {% if nav_active == 'desk' %}active{% endif %}">
+    <span>Desk Overview</span>
+    <span class="kbd-hint">g d</span>
+  </a>
+  <a href="/voyage/" class="nav-link {% if nav_active == 'voyage' %}active{% endif %}">
+    <span>Voyage &amp; Landed</span>
+    <span class="kbd-hint">g v</span>
+  </a>
+  <a href="/strategy/" class="nav-link {% if nav_active == 'strategy' %}active{% endif %}">
+    <span>Charter Strategy</span>
+    <span class="kbd-hint">g s</span>
+  </a>
+  <a href="/procurement/" class="nav-link {% if nav_active == 'procurement' %}active{% endif %}">
+    <span>Procurement Grid</span>
+    <span class="kbd-hint">g p</span>
+  </a>
+
+  <div class="nav-group-label">Stress &amp; Governance</div>
+  <a href="/scenarios/" class="nav-link {% if nav_active == 'scenarios' %}active{% endif %}">
+    <span>Scenarios</span>
+    <span class="kbd-hint">g c</span>
+  </a>
+  <a href="/model/" class="nav-link {% if nav_active == 'model' %}active{% endif %}">
+    <span>Model Validation</span>
+    <span class="kbd-hint">g m</span>
+  </a>
+  <a href="/data/" class="nav-link {% if nav_active == 'data' %}active{% endif %}">
+    <span>Market Data</span>
+    <span class="kbd-hint">g a</span>
+  </a>
+
+  <div class="sidebar-footer">
+    <div>Ports: Paradip, Vizag, Gangavaram, Dhamra, Haldia</div>
+    <div class="mt-12"><a href="/admin/">Admin Config</a></div>
+  </div>
+</aside>

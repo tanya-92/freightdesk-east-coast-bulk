@@ -1,0 +1,74 @@
+[
+  {
+    "model": "voyage.vesselclass",
+    "pk": 1,
+    "fields": {
+      "code": "handy",
+      "name": "Handysize",
+      "dwt": 38000,
+      "default_cargo_tonnes": 35000,
+      "speed_kn": 12.5,
+      "consumption_sea_t_day": 23.0,
+      "consumption_port_t_day": 2.5,
+      "tce_ratio_to_bdi": 5.2,
+      "default_port_cost_usd": 115000.0,
+      "draft_required_m": 8.0,
+      "rank_order": 1,
+      "notes": "Fits shallow riverine berths (Haldia 8.2m) without offshore lightering."
+    }
+  },
+  {
+    "model": "voyage.vesselclass",
+    "pk": 2,
+    "fields": {
+      "code": "supramax",
+      "name": "Supramax",
+      "dwt": 58000,
+      "default_cargo_tonnes": 54000,
+      "speed_kn": 13.0,
+      "consumption_sea_t_day": 28.0,
+      "consumption_port_t_day": 3.0,
+      "tce_ratio_to_bdi": 6.1,
+      "default_port_cost_usd": 145000.0,
+      "draft_required_m": 11.5,
+      "rank_order": 2,
+      "notes": "Standard coastal coal/limestone parcel; Haldia requires Sagar lightering (~$3.5/t extra)."
+    }
+  },
+  {
+    "model": "voyage.vesselclass",
+    "pk": 3,
+    "fields": {
+      "code": "panamax",
+      "name": "Panamax / Kamsarmax",
+      "dwt": 82000,
+      "default_cargo_tonnes": 75000,
+      "speed_kn": 13.5,
+      "consumption_sea_t_day": 33.0,
+      "consumption_port_t_day": 3.5,
+      "tce_ratio_to_bdi": 7.0,
+      "default_port_cost_usd": 185000.0,
+      "draft_required_m": 12.8,
+      "rank_order": 3,
+      "notes": "Primary coking-coal workhorse for Visakhapatnam (13.0m) and Paradip."
+    }
+  },
+  {
+    "model": "voyage.vesselclass",
+    "pk": 4,
+    "fields": {
+      "code": "cape",
+      "name": "Capesize",
+      "dwt": 180000,
+      "default_cargo_tonnes": 160000,
+      "speed_kn": 13.8,
+      "consumption_sea_t_day": 54.0,
+      "consumption_port_t_day": 5.0,
+      "tce_ratio_to_bdi": 10.2,
+      "default_port_cost_usd": 265000.0,
+      "draft_required_m": 17.5,
+      "rank_order": 4,
+      "notes": "Full cargo at Gangavaram (18.5m) & Dhamra (18.0m); partially restricted (~135k t) at Paradip."
+    }
+  }
+]

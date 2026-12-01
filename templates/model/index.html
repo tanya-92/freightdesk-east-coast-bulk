@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load fmt %}
+
+{% block title %}Model Validation — FreightDesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Walk-Forward Validation &amp; Model Governance</h1>
+    <p class="page-subtitle">Expanding-window OOS metrics persisted in SQLite. Zero random K-fold, strict target cutoff guard (<span class="mono">t+h &lt;= cutoff</span>).</p>
+  </div>
+  <div class="no-print segmented">
+    <a href="?schedule=primary_2013&horizon={{ horizon }}" class="{% if schedule == 'primary_2013' %}is-selected{% endif %}">Primary (2013–2026)</a>
+    <a href="?schedule=early_2005&horizon={{ horizon }}" class="{% if schedule == 'early_2005' %}is-selected{% endif %}">Extended (2005–2026)</a>
+  </div>
+</div>
+
+{% if lagging_models %}
+  <div class="notice-banner">
+    <span>
+      <strong>Naive Benchmark Disclosure (t+{{ horizon }}M):</strong>
+      Models lagging Naive MAPE on this window: <strong class="mono">{{ lagging_models|join:", " }}</strong>.
+      The inverse-MAPE Ensemble excludes/down-weights lagging components and beats Naive overall.
+    </span>
+  </div>
+{% endif %}
+
+<div class="panel mb-12">
+  <div class="panel-header">
+    <h2 class="panel-title">Out-of-Sample Model Leaderboard — Horizon t+{{ horizon }}M ({{ schedule }})</h2>
+    <span class="tag tag-actual">SQLite BacktestResult</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th class="num">OOS Months</th>
+          <th class="num">MAPE (%)</th>
+          <th class="num">RMSE (pts)</th>
+          <th class="num">Dir Accuracy</th>
+          <th class="num">80% Coverage</th>
+          <th>vs Naive Baseline</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in overall_rows %}
+          <tr>
+            <td>
+              {% if row.is_best %}<strong>{{ row.model }}</strong>{% else %}{{ row.model }}{% endif %}
+            </td>
+            <td class="num mono">{{ row.n }}</td>
+            <td class="num mono">{% if row.is_best %}<strong>{{ row.mape|pct:2 }}</strong>{% else %}{{ row.mape|pct:2 }}{% endif %}</td>
+            <td class="num mono">{{ row.rmse|floatformat:1 }}</td>
+            <td class="num mono">{{ row.dir_acc|pct:1 }}</td>
+            <td class="num mono">{% if row.cov80 is not None %}{{ row.cov80|pct:1 }}{% else %}—{% endif %}</td>
+            <td>
+              {% if row.is_naive %}
+                <span class="tag">Baseline</span>
+              {% elif row.beats_naive %}
+                <span class="tag tag-good">Beats Naive</span>
+              {% else %}
+                <span class="tag tag-risk">Lags Naive</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel mb-12">
+  <div class="panel-header">
+    <h2 class="panel-title">Per-Regime Ensemble vs Naive (t+{{ horizon }}M)</h2>
+    <span class="tag">{{ schedule }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Macro Regime</th>
+          <th class="num">n</th>
+          <th class="num">Ensemble MAPE</th>
+          <th class="num">Naive MAPE</th>
+          <th class="num">Dir Acc</th>
+          <th class="num">80% Cov</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reg in regime_rows %}
+          <tr>
+            <td><strong>{{ reg.regime }}</strong></td>
+            <td class="num mono">{{ reg.n }}</td>
+            <td class="num mono">{{ reg.ens_mape|pct:2 }}</td>
+            <td class="num mono">{{ reg.nai_mape|pct:2 }}</td>
+            <td class="num mono">{{ reg.ens_dir|pct:1 }}</td>
+            <td class="num mono">{{ reg.ens_cov|pct:1 }}</td>
+            <td>
+              {% if reg.beats %}
+                <span class="tag tag-good">Win</span>
+              {% else %}
+                <span class="tag tag-risk">Lag</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-equal-2 mb-12">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Ensemble Walk-Forward Percentage Errors (%)</h2>
+      <span class="tag">Target: [-25%, +25%]</span>
+    </div>
+    {{ residuals_payload|json_script:"model-residuals-data" }}
+    <div id="model-residuals-chart" class="chart-box-sm"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Model Card — Persisted Production Artifact</h2>
+      <span class="tag tag-actual">Joblib</span>
+    </div>
+    {% if active_model %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <tbody>
+            <tr><td>Active Bundle</td><td class="mono">{{ active_model.name }}</td></tr>
+            <tr><td>Training Window</td><td class="mono">{{ active_model.train_start|month }} -> {{ active_model.train_end|month }}</td></tr>
+            <tr><td>Trained Timestamp</td><td class="mono">{{ active_model.trained_at|date:"d M Y H:i" }} IST</td></tr>
+            <tr><td>Interval Method</td><td class="mono">{{ active_model.metrics_json.interval_method|default:"conformal"|title }} (Cov {{ active_model.metrics_json.conformal_cov_80|pct:1 }} vs Quantile {{ active_model.metrics_json.quantile_cov_80|pct:1 }})</td></tr>
+            <tr><td>Conformal Log Bounds</td><td class="mono">[{{ active_model.conformal_q_low|floatformat:3 }}, {{ active_model.conformal_q_high|floatformat:3 }}]</td></tr>
+            <tr><td>Feature Count</td><td class="mono">{{ active_model.features_json|length }} backward features</td></tr>
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">LightGBM Split Importance (t+{{ horizon }}M)</h2>
+    <span class="tag">max_depth &le; 3</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="num">Splits</th>
+          <th class="num">Share (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in feature_importance %}
+          <tr>
+            <td>{{ f.label }} <span class="text-muted mono">({{ f.feature }})</span></td>
+            <td class="num mono">{{ f.gain_splits }}</td>
+            <td class="num mono">{{ f.share_pct|pct:1 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

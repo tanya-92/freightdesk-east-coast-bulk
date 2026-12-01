@@ -1,0 +1,114 @@
+{% load fmt %}
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">LightGBM Driver Attribution ({{ ui_horizon }}M SHAP)</h2>
+      <div class="page-subtitle">
+        Explains the LightGBM component only ({{ active_fc.lgbm_weight_pct }}% weight). Units: pts = BDI index points.
+      </div>
+    </div>
+    <span class="tag">Top 5 Drivers</span>
+  </div>
+
+  {% if active_fc.contribution_line %}
+    <div class="contrib-bar">
+      {{ active_fc.contribution_line }}
+    </div>
+  {% endif %}
+
+  {% if active_fc.stale_drivers %}
+    <div class="notice-banner">
+      <span>
+        <strong>Stale Commodity Inputs Forward-Filled:</strong>
+        {{ active_fc.stale_drivers|join:", " }} had no print for {{ active_fc.reference_month|month }}; prior month values were carried forward (0.00% m/m).
+      </span>
+      <a href="/data/" class="btn btn-sm">Update in Data</a>
+    </div>
+  {% endif %}
+
+  {% if shap_drivers %}
+    {{ shap_drivers|json_script:"desk-shap-data" }}
+    <div class="shap-split">
+      <div>
+        <div class="baseline-line">
+          <strong>Baseline (expected value):</strong> <span class="mono">{{ active_fc.baseline_bdi|pts:0 }}</span>
+          &rarr; <strong>LightGBM prediction:</strong> <span class="mono">{{ active_fc.lgbm_pred|pts:0 }} ({{ active_fc.lgbm_delta_text }})</span>
+        </div>
+        <div class="shap-legend">
+          <span><span class="swatch swatch-risk"></span>Red = pushes BDI / freight cost up (adverse for procurement)</span>
+          <span><span class="swatch swatch-good"></span>Green = pushes BDI / freight cost down (favorable)</span>
+        </div>
+        <div id="desk-shap-chart" class="chart-box-sm" data-horizon="{{ ui_horizon }}"></div>
+      </div>
+
+      <div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Driver</th>
+                <th>Observed</th>
+                <th class="num">Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in shap_drivers %}
+                <tr>
+                  <td>
+                    <strong>{{ d.label }}</strong>
+                    <div class="field-help">{{ d.summary }}</div>
+                  </td>
+                  <td class="mono text-muted">
+                    {{ d.value_text }}
+                    {% if d.is_stale and d.last_month %}
+                      <div><span class="tag tag-assumed">stale (last: {{ d.last_month }})</span></div>
+                    {% endif %}
+                  </td>
+                  <td class="num mono {% if d.points >= 0 %}text-risk{% else %}text-good{% endif %}">
+                    {{ d.points_text }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="shap-footnote">
+          SHAP impact is relative to the model's baseline expectation (training-mean feature value), not relative to zero m/m change. Minor remaining features account for the difference between top-5 sum and total move.
+        </div>
+
+        {% if active_fc.secondary_decomp %}
+          <div class="sarimax-box">
+            <div class="panel-header" style="margin-bottom:6px; padding-bottom:6px;">
+              <h3 class="panel-title">{{ active_fc.secondary_model }} Component Decomposition ({{ active_fc.secondary_weight_pct }}% Weight)</h3>
+              <span class="tag">{{ active_fc.secondary_delta_text }}</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>{{ active_fc.secondary_model }} Term</th>
+                    <th class="num">Contribution</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for s in active_fc.secondary_decomp %}
+                    <tr>
+                      <td>{{ s.component }}</td>
+                      <td class="num mono {% if s.points >= 0 %}text-risk{% else %}text-good{% endif %}">{{ s.points_text }}</td>
+                    </tr>
+                  {% endfor %}
+                  <tr class="row-total">
+                    <td>Total {{ active_fc.secondary_model }} Move</td>
+                    <td class="num mono">{{ active_fc.secondary_delta_text }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="text-muted">SHAP attributions unavailable until trained bundle loads.</p>
+  {% endif %}
+</div>

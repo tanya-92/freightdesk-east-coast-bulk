@@ -1,0 +1,20 @@
+[
+  {
+    "model": "voyage.assumption",
+    "pk": 1,
+    "fields": {
+      "key": "default",
+      "vlsfo_brent_ratio": 7.25,
+      "insurance_pct": 0.15,
+      "normal_demurrage_days": 1.5,
+      "monsoon_demurrage_days": 3.5,
+      "cyclone_demurrage_days": 4.5,
+      "demurrage_rate_cape_usd": 24000.0,
+      "demurrage_rate_panamax_usd": 15500.0,
+      "demurrage_rate_supramax_usd": 13500.0,
+      "demurrage_rate_handy_usd": 11000.0,
+      "calibration_note": "VLSFO (USD/mt) proxied as 7.25 x Brent (USD/bbl), matching Jun-Aug 2026 bunker ~$611-684/mt when Brent was $84-94/bbl. TCE ratios map BDI index points to daily charter rates per vessel class (Cape 10.2x, Panamax 7.0x, Supramax 6.1x, Handy 5.2x). Voyage days use ballast positioning or one-way laden days as selected.",
+      "updated_at": "2026-10-01T00:00:00Z"
+    }
+  }
+]

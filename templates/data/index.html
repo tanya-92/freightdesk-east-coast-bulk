@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load fmt %}
+
+{% block title %}Market Data & Retrain — FreightDesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Monthly Market Dataset &amp; Live Inference Ingestion</h1>
+    <p class="page-subtitle">{{ total_rows }} monthly rows persisted in SQLite. Latest incomplete rows are retained for
+      inference with explicit carry-forward flags.</p>
+  </div>
+  <div class="no-print" style="display:flex; gap:8px; align-items:center;">
+    <a href="/data/export.csv" class="btn btn-sm">Export CSV</a>
+    <form method="post" action="/data/retrain/">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-sm">Retrain 1M &amp; 3M Models</button>
+    </form>
+  </div>
+</div>
+
+{% if retrain_job %}
+<div class="meta-pill mb-12">
+  <span class="meta-label">Latest Retrain Job #{{ retrain_job.id }}</span>
+  <span
+    class="tag {% if retrain_job.status == 'completed' %}tag-good{% elif retrain_job.status == 'failed' %}tag-risk{% else %}tag-forecast{% endif %}">
+    {{ retrain_job.status }}
+  </span>
+  <span class="mono">{{ retrain_job.started_at|date:"d M Y H:i" }} IST</span>
+  {% if retrain_job.log_text %}<span class="text-muted">{{ retrain_job.log_text }}</span>{% endif %}
+  {% if retrain_job.error_message %}<span class="text-risk">{{ retrain_job.error_message }}</span>{% endif %}
+</div>
+{% endif %}
+
+<div class="panel mb-12">
+  <div class="panel-header">
+    <h2 class="panel-title">Add / Edit Monthly Observation</h2>
+    <span class="tag">Auto-recomputes backward features</span>
+  </div>
+  <form method="post" action="/data/">
+    {% csrf_token %}
+    {% if form.errors %}<div class="field-errors">{{ form.errors }}</div>{% endif %}
+    <div class="form-grid-compact">
+      <div class="field-group">
+        <label class="field-label" for="{{ form.month.id_for_label }}">Month</label>
+        {{ form.month }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.bdi.id_for_label }}">BDI (pts)</label>
+        {{ form.bdi }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.brent_usd_bbl.id_for_label }}">Brent ($/bbl)</label>
+        {{ form.brent_usd_bbl }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.usd_inr.id_for_label }}">USD/INR</label>
+        {{ form.usd_inr }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.coal_aus_usd_mt.id_for_label }}">Aus Coal ($/t)</label>
+        {{ form.coal_aus_usd_mt }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.iron_ore_usd_mt.id_for_label }}">Iron Ore ($/t)</label>
+        {{ form.iron_ore_usd_mt }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.wheat_usd_mt.id_for_label }}">Wheat ($/t)</label>
+        {{ form.wheat_usd_mt }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.maize_usd_mt.id_for_label }}">Maize ($/t)</label>
+        {{ form.maize_usd_mt }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.natgas_eu_usd_mmbtu.id_for_label }}">EU Gas ($/mmbtu)</label>
+        {{ form.natgas_eu_usd_mmbtu }}
+      </div>
+      <div class="field-group">
+        <button type="submit" class="btn btn-primary">Upsert Month</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Observations (Most Recent 60 Shown)</h2>
+      <form method="get" action="/data/" style="display:flex; gap:6px; align-items:center;">
+        <input type="text" name="q" value="{{ query }}" placeholder="Filter YYYY or YYYY-MM (/)" data-shortcut-search
+          style="width:180px; padding:3px 7px; font-size:12px;">
+        <a href="?gaps={% if only_gaps %}0{% else %}1{% endif %}"
+          class="btn btn-sm {% if only_gaps %}btn-active{% endif %}">Only Gaps</a>
+        <button type="submit" class="btn btn-sm">Filter</button>
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="num">BDI</th>
+            <th class="num">m/m</th>
+            <th class="num">Brent ({{ ui_currency }}/bbl)</th>
+            <th class="num">USD/INR</th>
+            <th class="num">Coal ({{ ui_currency }}/t)</th>
+            <th class="num">Iron Ore ({{ ui_currency }}/t)</th>
+            <th>Flags</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in observations %}
+          <tr>
+            <td class="mono"><strong>{{ r.month|date:"Y-m" }}</strong></td>
+            <td class="num mono">{{ r.bdi|floatformat:0 }}</td>
+            <td class="num mono">{% if r.bdi_mom1 is not None %}{{ r.bdi_mom1|floatformat:3 }}{% else %}—{% endif %}
+            </td>
+            <td class="num mono">
+              {% if ui_currency == 'INR' %}{{ r.brent_usd_bbl|to_inr:r.usd_inr }}{% else %}{{ r.brent_usd_bbl|usd:1 }}{% endif %}
+            </td>
+            <td class="num mono">{{ r.usd_inr|floatformat:2 }}</td>
+            <td class="num mono">
+              {% if r.coal_aus_usd_mt is not None %}
+                {% if ui_currency == 'INR' %}{{ r.coal_aus_usd_mt|to_inr:r.usd_inr }}{% else %}{{ r.coal_aus_usd_mt|usd:1 }}{% endif %}
+              {% else %}<span class="tag tag-assumed">Missing</span>{% endif %}
+            </td>
+            <td class="num mono">
+              {% if r.iron_ore_usd_mt is not None %}
+                {% if ui_currency == 'INR' %}{{ r.iron_ore_usd_mt|to_inr:r.usd_inr }}{% else %}{{ r.iron_ore_usd_mt|usd:1 }}{% endif %}
+              {% else %}<span class="tag tag-assumed">Missing</span>{% endif %}
+            </td>
+            <td>
+              {% if r.is_live_inference %}
+              <span class="tag tag-forecast">Live Row</span>
+              {% elif r.monsoon %}
+              <span class="tag">Monsoon</span>
+              {% else %}
+              <span class="text-muted">Training</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

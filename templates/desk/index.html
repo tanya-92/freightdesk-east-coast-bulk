@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load fmt %}
+
+{% block title %}Desk Overview — FreightDesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dry-Bulk Charter &amp; Procurement Desk</h1>
+    <p class="page-subtitle">Baltic Dry Index trajectory, ensemble forecast band, and East Coast India action summary.</p>
+  </div>
+  <div class="no-print action-row">
+    <a href="/voyage/" class="btn btn-sm">Open Voyage Calculator</a>
+    <a href="/strategy/" class="btn btn-sm">Compare Period vs Spot</a>
+  </div>
+</div>
+
+{% if fc_1m.notices %}
+  <div class="notice-banner">
+    <div>
+      <strong>Input Carry-Forward:</strong> {{ fc_1m.notices|join:" " }}
+    </div>
+    <a href="/data/" class="btn btn-sm">Edit in Data</a>
+  </div>
+{% endif %}
+
+<section class="kpi-strip">
+  <div class="kpi-box">
+    <div class="kpi-top">
+      <span class="kpi-label">Latest BDI ({{ fc_1m.reference_month|month }})</span>
+      <span class="tag tag-actual">Actual</span>
+    </div>
+    <div class="kpi-value">{{ fc_1m.base_bdi|pts:0 }}</div>
+    <div class="kpi-sub">
+      m/m: <span class="mono {% if mom_pct >= 0 %}text-risk{% else %}text-good{% endif %}">{{ mom_pct|signed_pct:1 }}</span>
+      &middot; Spot Cape TCE {% cur benchmark_voyage.tce_usd_day 0 "/d" %}
+    </div>
+  </div>
+
+  <div class="kpi-box">
+    <div class="kpi-top">
+      <span class="kpi-label">1M Horizon (t+1)</span>
+      <span class="tag tag-forecast">Forecast</span>
+    </div>
+    <div class="kpi-value">{{ fc_1m.p50|pts:0 }}</div>
+    <div class="kpi-sub">
+      <span class="mono {% if fc_1m.delta_pct >= 0 %}text-risk{% else %}text-good{% endif %}">{{ fc_1m.delta_pct|signed_pct:1 }}</span>
+      &middot; 80% band {{ fc_1m.p10|pts:0 }} – {{ fc_1m.p90|pts:0 }}
+    </div>
+  </div>
+
+  <div class="kpi-box">
+    <div class="kpi-top">
+      <span class="kpi-label">3M Horizon (t+3)</span>
+      <span class="tag tag-forecast">Forecast</span>
+    </div>
+    <div class="kpi-value">{{ fc_3m.p50|pts:0 }}</div>
+    <div class="kpi-sub">
+      <span class="mono {% if fc_3m.delta_pct >= 0 %}text-risk{% else %}text-good{% endif %}">{{ fc_3m.delta_pct|signed_pct:1 }}</span>
+      &middot; 80% band {{ fc_3m.p10|pts:0 }} – {{ fc_3m.p90|pts:0 }}
+    </div>
+  </div>
+
+  <div class="kpi-box">
+    <div class="kpi-top">
+      <span class="kpi-label">Benchmark Landed (Aus -> Gangavaram)</span>
+      <span class="tag tag-assumed">Assumed</span>
+    </div>
+    <div class="kpi-value">
+      {% if ui_currency == 'INR' %}{{ benchmark_voyage.landed_inr_mt|inr:0 }}/t{% else %}{{ benchmark_voyage.landed_usd_mt|usd:2 }}/t{% endif %}
+    </div>
+    <div class="kpi-sub">
+      Freight {% cur benchmark_voyage.freight_usd_mt 2 "/t" %} &middot; Walk-fwd 1M dir {{ m1_ens.dir_acc|pct:1 }}
+    </div>
+  </div>
+</section>
+
+<div class="grid-2col-desk">
+  <div class="desk-left-stack">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">BDI Historical (2001–Present), Walk-Forward Fit &amp; {{ ui_horizon }}M/3M Fan</h2>
+        </div>
+        <div class="segmented no-print">
+          <button type="button" data-scale-toggle="linear" class="is-selected">Linear</button>
+          <button type="button" data-scale-toggle="log">Log</button>
+        </div>
+      </div>
+      {{ chart_payload|json_script:"desk-chart-data" }}
+      <div id="desk-bdi-chart" class="chart-box" data-scale="linear"></div>
+      <div class="kpi-sub mt-12">
+        Shaded vertical windows mark SW Monsoon (Jun–Sep). Walk-forward 1M MAPE: <strong class="mono">{{ m1_ens.mape|pct:2 }}</strong> vs Naive <strong class="mono">{{ m1_nai.mape|pct:2 }}</strong> (80% empirical coverage <strong class="mono">{{ m1_ens.coverage_80|pct:1 }}</strong>).
+      </div>
+    </div>
+
+    {% if horizon_rows %}
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Ensemble Horizon Outlook (1M / 2M / 3M)</h2>
+          <span class="tag tag-forecast">80% Conformal Band</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Horizon</th>
+                <th>Target Month</th>
+                <th class="num">P10 Low</th>
+                <th class="num">P50 Median</th>
+                <th class="num">P90 High</th>
+                <th class="num">vs Current</th>
+                <th class="num">Aus->Gangavaram ({{ ui_currency }}/t)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for hr in horizon_rows %}
+                <tr>
+                  <td><strong>t+{{ hr.horizon }}</strong></td>
+                  <td class="mono">{{ hr.month|month }}</td>
+                  <td class="num mono">{{ hr.p10|pts:0 }}</td>
+                  <td class="num mono"><strong>{{ hr.p50|pts:0 }}</strong></td>
+                  <td class="num mono">{{ hr.p90|pts:0 }}</td>
+                  <td class="num mono {% if hr.move_pct >= 0 %}text-risk{% else %}text-good{% endif %}">{{ hr.move_pct|signed_pct:1 }}</td>
+                  <td class="num mono">{% if hr.freight_usd %}{% cur hr.freight_usd 2 "" %}{% else %}—{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Desk Recommendations (160k Cape)</h2>
+      <span class="tag tag-forecast">{{ ui_horizon }}M Focus</span>
+    </div>
+    {% for rec in recommendations %}
+      <div class="rec-item">
+        <div class="rec-header">
+          <span class="tag">{{ rec.category }}</span>
+          <span class="tag {% if rec.confidence == 'High' %}tag-good{% endif %}">{{ rec.confidence }} Conf</span>
+        </div>
+        <div class="rec-action">{{ rec.action }}</div>
+        <div class="rec-reason">{{ rec.reason }}</div>
+        <div class="rec-footer">
+          Impact: <strong class="mono text-good">
+            {% if ui_currency == 'INR' %}{{ rec.expected_saving_inr_cr|inr_cr:2 }}{% else %}{{ rec.expected_saving_usd|usd:0 }}{% endif %}
+          </strong>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted">No active route benchmark configured.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="mt-12">
+  {% include "desk/_why_shap.html" %}
+</div>
+{% endblock %}

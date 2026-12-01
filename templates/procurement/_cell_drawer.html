@@ -1,0 +1,50 @@
+{% load fmt %}
+<div class="drawer-overlay">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Cell Detail — {{ cell.cargo_label }} | {{ cell.month_label }}</h2>
+    </div>
+    <span class="tag {% if cell.is_monsoon %}tag-forecast{% elif cell.is_cyclone %}tag-risk{% else %}tag-good{% endif %}">{{ cell.weather_label }}</span>
+  </div>
+  <div class="grid-equal-3">
+    <div class="kpi-box">
+      <div class="kpi-label">Projected Spot BDI</div>
+      <div class="kpi-value">{{ cell.bdi_p50|pts:0 }}</div>
+      <div class="kpi-sub">Freight: {% cur cell.freight_usd_mt 2 "/t" %}</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label">All-in Landed Cost (USD)</div>
+      <div class="kpi-value">{{ cell.landed_usd_mt|usd:2 }}/t</div>
+      <div class="kpi-sub">Weather demurrage: {% cur cell.demurrage_usd_mt 2 "/t" %}</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-label">All-in Landed Cost (INR)</div>
+      <div class="kpi-value">{{ cell.landed_inr_mt|inr:0 }}/t</div>
+      <div class="kpi-sub">Total Parcel: {% cur_parcel cell.result.total_parcel_usd %}</div>
+    </div>
+  </div>
+  <div class="table-wrap mt-12">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>FOB ({{ ui_currency }}/t)</th>
+          <th class="num">Sea Freight ({{ ui_currency }}/t)</th>
+          <th class="num">Insurance ({{ ui_currency }}/t)</th>
+          <th class="num">Port Handling ({{ ui_currency }}/t)</th>
+          <th class="num">Demurrage Risk ({{ ui_currency }}/t)</th>
+          <th class="num">Landed ({{ ui_currency }}/t)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">{% cur cell.result.fob_usd_mt 2 "" %}</td>
+          <td class="num mono">{% cur cell.result.freight_usd_mt 2 "" %}</td>
+          <td class="num mono">{% cur cell.result.insurance_usd_mt 2 "" %}</td>
+          <td class="num mono">{% cur cell.result.port_handling_usd_mt 2 "" %}</td>
+          <td class="num mono">{% cur cell.result.demurrage_risk_usd_mt 2 "" %}</td>
+          <td class="num mono"><strong>{% cur cell.result.landed_usd_mt 2 "" %}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

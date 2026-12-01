@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load fmt %}
+
+{% block title %}Charter Strategy — FreightDesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Charter Strategy: Spot vs Period/COA &amp; CFR vs FOB</h1>
+    <p class="page-subtitle">12-month cumulative freight spend trajectory under P10–P90 spot uncertainty vs fixed period charter quote.</p>
+  </div>
+</div>
+
+<div class="grid-2col-form">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Charter &amp; Quote Parameters</h2>
+    </div>
+    <form method="post" action="/strategy/" class="form-stack">
+      {% csrf_token %}
+      {% if form.errors %}
+        <div class="field-errors">{{ form.errors }}</div>
+      {% endif %}
+      <div class="field-group">
+        <label class="field-label" for="{{ form.route.id_for_label }}">Trade Lane</label>
+        {{ form.route }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.vessel_class.id_for_label }}">Vessel Class</label>
+        {{ form.vessel_class }}
+      </div>
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.cargo_tonnes.id_for_label }}">Parcel Size (mt)</label>
+          {{ form.cargo_tonnes }}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.shipments_per_month.id_for_label }}">Stems / Month</label>
+          {{ form.shipments_per_month }}
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.fixed_period_tce_usd_day.id_for_label }}">Period TCE Quote (USD/day)</label>
+        {{ form.fixed_period_tce_usd_day }}
+        <div class="field-help">Current Spot implied TCE: <span class="mono">{% cur spot_tce_now 0 "/d" %}</span></div>
+      </div>
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.fob_usd_mt.id_for_label }}">FOB Price ($/mt)</label>
+          {{ form.fob_usd_mt }}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.supplier_cfr_quote_usd_mt.id_for_label }}">Supplier CFR Quote ($/mt)</label>
+          {{ form.supplier_cfr_quote_usd_mt }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-12">Evaluate Charter Strategy</button>
+    </form>
+  </div>
+
+  <div>
+    {% if result %}
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Cumulative 12-Month Freight Spend — Spot Band vs Fixed Period ({{ ui_currency }})</h2>
+          {% if result.breakeven_month %}
+            <span class="tag tag-good">Fixed Breakeven: Month {{ result.breakeven_month }}</span>
+          {% else %}
+            <span class="tag tag-forecast">Spot Cheaper Across 12M</span>
+          {% endif %}
+        </div>
+        {{ chart_payload|json_script:"strategy-chart-data" }}
+        <div id="strategy-cum-chart" class="chart-box"></div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if result %}
+  <div class="grid-equal-2 mt-12 mb-12">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Period / COA Tenor Matrix</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tenor</th>
+              <th class="num">Spot P50 ({{ ui_currency }}/t)</th>
+              <th class="num">Fixed ({{ ui_currency }}/t)</th>
+              <th class="num">Saving ({% if ui_currency == 'INR' %}₹ Cr{% else %}USD{% endif %})</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for opt in result.options %}
+              <tr>
+                <td><strong>{{ opt.tenor }}</strong></td>
+                <td class="num mono">{% cur opt.avg_spot_freight 2 "" %}</td>
+                <td class="num mono">{% cur opt.fixed_freight 2 "" %}</td>
+                <td class="num mono {% if opt.saving_usd >= 0 %}text-good{% else %}text-risk{% endif %}">
+                  {% if ui_currency == 'INR' %}{{ opt.saving_inr_cr|inr_cr:2 }}{% else %}{{ opt.saving_usd|usd:0 }}{% endif %}
+                </td>
+                <td><span class="tag {% if opt.saving_usd > 0 %}tag-good{% else %}tag-forecast{% endif %}">{{ opt.verdict }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">CFR vs FOB Tender Benchmark (t+1M)</h2>
+        <span class="tag tag-forecast">{{ result.cfr_vs_fob.verdict }}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <tbody>
+            <tr>
+              <td>Supplier CFR Quote</td>
+              <td class="num mono"><strong>{% cur result.cfr_vs_fob.supplier_cfr 2 "/t" %}</strong></td>
+            </tr>
+            <tr>
+              <td>FOB + Modeled Spot Freight ({% cur result.cfr_vs_fob.freight_component 2 "/t" %})</td>
+              <td class="num mono">{% cur result.cfr_vs_fob.modeled_fob_freight 2 "/t" %}</td>
+            </tr>
+            <tr>
+              <td>CFR Premium vs Desk Charter</td>
+              <td class="num mono {% if result.cfr_vs_fob.spread_usd_mt > 0 %}text-good{% else %}text-risk{% endif %}">
+                {% cur_signed result.cfr_vs_fob.spread_usd_mt 2 "/t" %}
+              </td>
+            </tr>
+            <tr class="row-total">
+              <td>Single-Parcel Impact</td>
+              <td class="num mono">
+                {% if ui_currency == 'INR' %}{{ result.cfr_vs_fob.parcel_inr_cr|inr_cr:2 }}{% else %}{{ result.cfr_vs_fob.parcel_usd|usd:0 }}{% endif %}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Desk Decisions</h2>
+    </div>
+    <div class="rec-grid">
+      {% for rec in result.recommendations %}
+        <div class="rec-item">
+          <div class="rec-header">
+            <span class="tag">{{ rec.category }}</span>
+            <span class="mono text-good">
+              <strong>
+                {% if ui_currency == 'INR' %}{{ rec.expected_saving_inr_cr|inr_cr:2 }}{% else %}{{ rec.expected_saving_usd|usd:0 }}{% endif %}
+              </strong>
+            </span>
+          </div>
+          <div class="rec-action">{{ rec.action }}</div>
+          <div class="rec-reason">{{ rec.reason }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

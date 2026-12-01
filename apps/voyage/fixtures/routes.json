@@ -1,0 +1,61 @@
+[
+  {"model": "voyage.route", "pk": 1, "fields": {"load_port": 1, "discharge_port": 11, "cargo_type": "coking_coal", "distance_nm": 4780, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 2, "fields": {"load_port": 1, "discharge_port": 12, "cargo_type": "coking_coal", "distance_nm": 4590, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 3, "fields": {"load_port": 1, "discharge_port": 13, "cargo_type": "coking_coal", "distance_nm": 4580, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 4, "fields": {"load_port": 1, "discharge_port": 14, "cargo_type": "coking_coal", "distance_nm": 4810, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 5, "fields": {"load_port": 1, "discharge_port": 15, "cargo_type": "coking_coal", "distance_nm": 4960, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 6, "fields": {"load_port": 2, "discharge_port": 11, "cargo_type": "coking_coal", "distance_nm": 4710, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 7, "fields": {"load_port": 2, "discharge_port": 12, "cargo_type": "coking_coal", "distance_nm": 4520, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 8, "fields": {"load_port": 2, "discharge_port": 13, "cargo_type": "coking_coal", "distance_nm": 4510, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 9, "fields": {"load_port": 2, "discharge_port": 14, "cargo_type": "coking_coal", "distance_nm": 4740, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 10, "fields": {"load_port": 2, "discharge_port": 15, "cargo_type": "coking_coal", "distance_nm": 4890, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 11, "fields": {"load_port": 3, "discharge_port": 11, "cargo_type": "coking_coal", "distance_nm": 4790, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 12, "fields": {"load_port": 3, "discharge_port": 12, "cargo_type": "coking_coal", "distance_nm": 4600, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 13, "fields": {"load_port": 3, "discharge_port": 13, "cargo_type": "coking_coal", "distance_nm": 4590, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 14, "fields": {"load_port": 3, "discharge_port": 14, "cargo_type": "coking_coal", "distance_nm": 4820, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 15, "fields": {"load_port": 3, "discharge_port": 15, "cargo_type": "coking_coal", "distance_nm": 4970, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 16, "fields": {"load_port": 4, "discharge_port": 11, "cargo_type": "thermal_coal", "distance_nm": 4010, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 17, "fields": {"load_port": 4, "discharge_port": 12, "cargo_type": "thermal_coal", "distance_nm": 3890, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 18, "fields": {"load_port": 4, "discharge_port": 13, "cargo_type": "thermal_coal", "distance_nm": 3880, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 19, "fields": {"load_port": 4, "discharge_port": 14, "cargo_type": "thermal_coal", "distance_nm": 4050, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 20, "fields": {"load_port": 4, "discharge_port": 15, "cargo_type": "thermal_coal", "distance_nm": 4180, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 21, "fields": {"load_port": 5, "discharge_port": 11, "cargo_type": "coking_coal", "distance_nm": 4120, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 22, "fields": {"load_port": 5, "discharge_port": 12, "cargo_type": "coking_coal", "distance_nm": 3990, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 23, "fields": {"load_port": 5, "discharge_port": 13, "cargo_type": "coking_coal", "distance_nm": 3980, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 24, "fields": {"load_port": 5, "discharge_port": 14, "cargo_type": "coking_coal", "distance_nm": 4160, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 25, "fields": {"load_port": 5, "discharge_port": 15, "cargo_type": "coking_coal", "distance_nm": 4290, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 26, "fields": {"load_port": 6, "discharge_port": 11, "cargo_type": "coking_coal", "distance_nm": 11520, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 27, "fields": {"load_port": 6, "discharge_port": 12, "cargo_type": "coking_coal", "distance_nm": 11400, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 28, "fields": {"load_port": 6, "discharge_port": 13, "cargo_type": "coking_coal", "distance_nm": 11390, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 29, "fields": {"load_port": 6, "discharge_port": 14, "cargo_type": "coking_coal", "distance_nm": 11560, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 30, "fields": {"load_port": 6, "discharge_port": 15, "cargo_type": "coking_coal", "distance_nm": 11690, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 31, "fields": {"load_port": 7, "discharge_port": 11, "cargo_type": "coking_coal", "distance_nm": 11640, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 32, "fields": {"load_port": 7, "discharge_port": 12, "cargo_type": "coking_coal", "distance_nm": 11520, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 33, "fields": {"load_port": 7, "discharge_port": 13, "cargo_type": "coking_coal", "distance_nm": 11510, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 34, "fields": {"load_port": 7, "discharge_port": 14, "cargo_type": "coking_coal", "distance_nm": 11680, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 35, "fields": {"load_port": 7, "discharge_port": 15, "cargo_type": "coking_coal", "distance_nm": 11810, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 36, "fields": {"load_port": 8, "discharge_port": 11, "cargo_type": "coking_coal", "distance_nm": 8420, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 37, "fields": {"load_port": 8, "discharge_port": 12, "cargo_type": "coking_coal", "distance_nm": 8340, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 38, "fields": {"load_port": 8, "discharge_port": 13, "cargo_type": "coking_coal", "distance_nm": 8330, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 39, "fields": {"load_port": 8, "discharge_port": 14, "cargo_type": "coking_coal", "distance_nm": 8450, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 40, "fields": {"load_port": 8, "discharge_port": 15, "cargo_type": "coking_coal", "distance_nm": 8580, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 41, "fields": {"load_port": 9, "discharge_port": 11, "cargo_type": "limestone", "distance_nm": 2140, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 42, "fields": {"load_port": 9, "discharge_port": 12, "cargo_type": "limestone", "distance_nm": 1970, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 43, "fields": {"load_port": 9, "discharge_port": 13, "cargo_type": "limestone", "distance_nm": 1960, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 44, "fields": {"load_port": 9, "discharge_port": 14, "cargo_type": "limestone", "distance_nm": 2180, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 45, "fields": {"load_port": 9, "discharge_port": 15, "cargo_type": "limestone", "distance_nm": 2310, "canal_cost_usd": 0.0, "is_active": true}},
+
+  {"model": "voyage.route", "pk": 46, "fields": {"load_port": 10, "discharge_port": 11, "cargo_type": "limestone", "distance_nm": 2360, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 47, "fields": {"load_port": 10, "discharge_port": 12, "cargo_type": "limestone", "distance_nm": 2190, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 48, "fields": {"load_port": 10, "discharge_port": 13, "cargo_type": "limestone", "distance_nm": 2180, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 49, "fields": {"load_port": 10, "discharge_port": 14, "cargo_type": "limestone", "distance_nm": 2400, "canal_cost_usd": 0.0, "is_active": true}},
+  {"model": "voyage.route", "pk": 50, "fields": {"load_port": 10, "discharge_port": 15, "cargo_type": "limestone", "distance_nm": 2530, "canal_cost_usd": 0.0, "is_active": true}}
+]

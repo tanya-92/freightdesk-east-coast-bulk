@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load fmt %}
+
+{% block title %}Compare Scenarios — FreightDesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Side-by-Side Scenario Comparison</h1>
+    <p class="page-subtitle">Up to 3 persisted stress-test scenarios evaluated through the trained ensemble.</p>
+  </div>
+  <a href="/scenarios/" class="btn btn-sm">Back to Scenarios</a>
+</div>
+
+<div class="panel">
+  {% if scenarios %}
+    <div class="table-wrap">
+      <table class="data-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          {% for sc in scenarios %}
+            <th class="num">{{ sc.name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Applied Driver Shocks</td>
+          {% for sc in scenarios %}
+            <td class="mono">
+              Brent {{ sc.shocks_json.brent_pct|signed:0 }}%, FX {{ sc.shocks_json.usd_inr_pct|signed:0 }}%,
+              Coal {{ sc.shocks_json.coal_pct|signed:0 }}%, Ore {{ sc.shocks_json.iron_ore_pct|signed:0 }}%,
+              Monsoon {{ sc.shocks_json.monsoon }}
+            </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td>1M Forecast P50</td>
+          {% for sc in scenarios %}
+            <td class="num mono"><strong>{{ sc.result_1m_json.p50|pts:0 }}</strong></td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td>1M 80% Band (P10 – P90)</td>
+          {% for sc in scenarios %}
+            <td class="num mono">{{ sc.result_1m_json.p10|pts:0 }} – {{ sc.result_1m_json.p90|pts:0 }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td>3M Forecast P50</td>
+          {% for sc in scenarios %}
+            <td class="num mono"><strong>{{ sc.result_3m_json.p50|pts:0 }}</strong></td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td>3M 80% Band (P10 – P90)</td>
+          {% for sc in scenarios %}
+            <td class="num mono">{{ sc.result_3m_json.p10|pts:0 }} – {{ sc.result_3m_json.p90|pts:0 }}</td>
+          {% endfor %}
+        </tr>
+      </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">Select at least one saved scenario to compare.</p>
+  {% endif %}
+</div>
+{% endblock %}

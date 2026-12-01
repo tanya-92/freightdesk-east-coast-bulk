@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load fmt %}
+
+{% block title %}Procurement Calendar — FreightDesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">12-Month Procurement Timing Grid</h1>
+    <p class="page-subtitle">Projected landed cost ({{ ui_currency }}/mt) incorporating seasonal freight curve, SW Monsoon (Jun–Sep), and Bay of Bengal cyclone (Oct–Dec) demurrage.</p>
+  </div>
+  <div class="no-print segmented">
+    <a href="?cargo=all" class="{% if cargo_filter == 'all' %}is-selected{% endif %}">All Cargoes</a>
+    <a href="?cargo=coking" class="{% if cargo_filter == 'coking' %}is-selected{% endif %}">Coking Coal</a>
+    <a href="?cargo=thermal" class="{% if cargo_filter == 'thermal' %}is-selected{% endif %}">Thermal Coal</a>
+    <a href="?cargo=limestone" class="{% if cargo_filter == 'limestone' %}is-selected{% endif %}">Limestone</a>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Benchmark Parcel Landed Cost Matrix (Click any cell to inspect breakdown)</h2>
+    <span class="tag tag-forecast">Green Outline = Lowest 12M Cost Month</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table heatmap-table">
+      <thead>
+        <tr>
+          <th>Benchmark Cargo &amp; Lane</th>
+          {% for pt in calendar.months %}
+            <th class="num">
+              {{ pt.month|date:"M y" }}
+              {% if pt.month.month in monsoon_nums %}<div class="text-accent">SWM</div>{% elif pt.month.month in cyclone_nums %}<div class="text-warn">CYC</div>{% endif %}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in filtered_rows %}
+          <tr>
+            <td>
+              <strong>{{ row.benchmark.label }}</strong>
+              <div class="field-help">{{ row.benchmark.cargo_tonnes|comma }} mt {{ row.benchmark.vessel_code|title }} &middot; FOB {% cur row.benchmark.fob_usd_mt 0 "/t" %}</div>
+            </td>
+            {% for cell in row.cells %}
+              <td class="heat-cell heat-{{ cell.heat_band }} {% if cell.is_best %}heat-best{% endif %}"
+                  hx-get="/procurement/cell/{{ cell.cargo_slug }}/{{ cell.month_iso }}/"
+                  hx-target="#procurement-drawer"
+                  hx-swap="innerHTML">
+                {% if ui_currency == 'INR' %}
+                  {{ cell.landed_inr_mt|inr:0 }}
+                {% else %}
+                  {{ cell.landed_usd_mt|usd:1 }}
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="procurement-drawer">
+  {% if initial_cell %}
+    {% include "procurement/_cell_drawer.html" with cell=initial_cell %}
+  {% else %}
+    <div class="drawer-overlay text-muted">
+      Click any month cell above to inspect the full FOB, Freight, Weather Demurrage, and INR/t cost breakdown.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,272 @@
+[
+  {
+    "model": "voyage.port",
+    "pk": 1,
+    "fields": {
+      "code": "hay-point",
+      "name": "Hay Point",
+      "country": "Australia",
+      "side": "load",
+      "draft_m": 18.0,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 180000,
+      "default_cargo_type": "coking_coal",
+      "default_fob_usd_mt": 215.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 3.5,
+      "notes": "Queensland metallurgical coking coal terminal (Capesize capable)."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 2,
+    "fields": {
+      "code": "gladstone",
+      "name": "Gladstone",
+      "country": "Australia",
+      "side": "load",
+      "draft_m": 17.8,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 175000,
+      "default_cargo_type": "coking_coal",
+      "default_fob_usd_mt": 212.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 3.5,
+      "notes": "Queensland coking coal export hub."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 3,
+    "fields": {
+      "code": "dalrymple-bay",
+      "name": "Dalrymple Bay",
+      "country": "Australia",
+      "side": "load",
+      "draft_m": 18.0,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 180000,
+      "default_cargo_type": "coking_coal",
+      "default_fob_usd_mt": 216.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 4.0,
+      "notes": "DBCT Bowen Basin coking coal terminal."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 4,
+    "fields": {
+      "code": "richards-bay",
+      "name": "Richards Bay",
+      "country": "South Africa",
+      "side": "load",
+      "draft_m": 19.0,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 175000,
+      "default_cargo_type": "thermal_coal",
+      "default_fob_usd_mt": 112.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 3.0,
+      "notes": "RBCT thermal / PCI coal terminal."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 5,
+    "fields": {
+      "code": "maputo",
+      "name": "Maputo",
+      "country": "Mozambique",
+      "side": "load",
+      "draft_m": 14.2,
+      "max_vessel_class": 3,
+      "max_cargo_tonnes": 80000,
+      "default_cargo_type": "coking_coal",
+      "default_fob_usd_mt": 195.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 3.5,
+      "notes": "Matola coal terminal (Panamax/Kamsarmax draft limit)."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 6,
+    "fields": {
+      "code": "hampton-roads",
+      "name": "Hampton Roads",
+      "country": "USA",
+      "side": "load",
+      "draft_m": 16.5,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 150000,
+      "default_cargo_type": "coking_coal",
+      "default_fob_usd_mt": 225.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 3.5,
+      "notes": "Appalachian high-vol coking coal export terminal."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 7,
+    "fields": {
+      "code": "baltimore",
+      "name": "Baltimore",
+      "country": "USA",
+      "side": "load",
+      "draft_m": 15.2,
+      "max_vessel_class": 3,
+      "max_cargo_tonnes": 82000,
+      "default_cargo_type": "coking_coal",
+      "default_fob_usd_mt": 222.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 3.5,
+      "notes": "US East Coast coal terminal (Panamax/Baby-Cape berth)."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 8,
+    "fields": {
+      "code": "vancouver",
+      "name": "Vancouver",
+      "country": "Canada",
+      "side": "load",
+      "draft_m": 18.0,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 165000,
+      "default_cargo_type": "coking_coal",
+      "default_fob_usd_mt": 218.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 3.5,
+      "notes": "Westshore / Neptune metallurgical coal terminals."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 9,
+    "fields": {
+      "code": "muscat",
+      "name": "Muscat (Sultan Qaboos / Sohar)",
+      "country": "Oman",
+      "side": "load",
+      "draft_m": 16.0,
+      "max_vessel_class": 3,
+      "max_cargo_tonnes": 80000,
+      "default_cargo_type": "limestone",
+      "default_fob_usd_mt": 24.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 2.5,
+      "notes": "SMS/BF-grade steelmaking limestone export port."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 10,
+    "fields": {
+      "code": "mina-saqr",
+      "name": "Mina Saqr",
+      "country": "UAE",
+      "side": "load",
+      "draft_m": 15.0,
+      "max_vessel_class": 3,
+      "max_cargo_tonnes": 78000,
+      "default_cargo_type": "limestone",
+      "default_fob_usd_mt": 23.0,
+      "port_handling_usd_mt": 0.0,
+      "base_port_days": 2.5,
+      "notes": "Ras Al Khaimah flux-grade limestone load port."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 11,
+    "fields": {
+      "code": "paradip",
+      "name": "Paradip",
+      "country": "India",
+      "side": "discharge",
+      "draft_m": 12.5,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 135000,
+      "default_cargo_type": "",
+      "default_fob_usd_mt": null,
+      "port_handling_usd_mt": 6.8,
+      "base_port_days": 4.5,
+      "notes": "Major bulk port (12.5m inner draft; accepts partial/light-loaded Capesize up to 135k t)."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 12,
+    "fields": {
+      "code": "visakhapatnam",
+      "name": "Visakhapatnam",
+      "country": "India",
+      "side": "discharge",
+      "draft_m": 13.0,
+      "max_vessel_class": 3,
+      "max_cargo_tonnes": 82000,
+      "default_cargo_type": "",
+      "default_fob_usd_mt": null,
+      "port_handling_usd_mt": 6.6,
+      "base_port_days": 4.2,
+      "notes": "Steel Terminal / Inner Harbour (13.0m draft; Panamax/Kamsarmax max at inner coal berth)."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 13,
+    "fields": {
+      "code": "gangavaram",
+      "name": "Gangavaram",
+      "country": "India",
+      "side": "discharge",
+      "draft_m": 18.5,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 180000,
+      "default_cargo_type": "",
+      "default_fob_usd_mt": null,
+      "port_handling_usd_mt": 6.2,
+      "base_port_days": 3.5,
+      "notes": "Deep-water Capesize port (18.5m draft) serving RINL / East Coast steel plants."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 14,
+    "fields": {
+      "code": "dhamra",
+      "name": "Dhamra",
+      "country": "India",
+      "side": "discharge",
+      "draft_m": 18.0,
+      "max_vessel_class": 4,
+      "max_cargo_tonnes": 180000,
+      "default_cargo_type": "",
+      "default_fob_usd_mt": null,
+      "port_handling_usd_mt": 6.4,
+      "base_port_days": 3.8,
+      "notes": "Deep-draft bulk port (18.0m) taking full Capesize coal cargoes."
+    }
+  },
+  {
+    "model": "voyage.port",
+    "pk": 15,
+    "fields": {
+      "code": "haldia",
+      "name": "Haldia",
+      "country": "India",
+      "side": "discharge",
+      "draft_m": 8.2,
+      "max_vessel_class": 2,
+      "max_cargo_tonnes": 42000,
+      "default_cargo_type": "",
+      "default_fob_usd_mt": null,
+      "port_handling_usd_mt": 9.5,
+      "base_port_days": 6.5,
+      "notes": "Riverine shallow port (8.2m draft): Capesize & Panamax blocked; Supramax requires Sagar lightering / Handysize direct."
+    }
+  }
+]

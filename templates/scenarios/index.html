@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load fmt %}
+
+{% block title %}Scenario Stress Testing — FreightDesk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Macro &amp; Commodity Shock Scenarios</h1>
+    <p class="page-subtitle">Apply percentage shocks to latest observed drivers, recompute model features, and compare 1M/3M forecast bands.</p>
+  </div>
+</div>
+
+<div class="grid-2col-form">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Driver Shocks (vs Latest Observed)</h2>
+    </div>
+    <form method="post" action="/scenarios/" class="form-stack">
+      {% csrf_token %}
+      {% if form.errors %}
+        <div class="field-errors">{{ form.errors }}</div>
+      {% endif %}
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.brent_pct.id_for_label }}">Brent Crude (%)</label>
+          {{ form.brent_pct }}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.usd_inr_pct.id_for_label }}">USD/INR FX (%)</label>
+          {{ form.usd_inr_pct }}
+        </div>
+      </div>
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.coal_pct.id_for_label }}">Aus Coal (%)</label>
+          {{ form.coal_pct }}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.iron_ore_pct.id_for_label }}">Iron Ore (%)</label>
+          {{ form.iron_ore_pct }}
+        </div>
+      </div>
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.wheat_pct.id_for_label }}">Wheat (%)</label>
+          {{ form.wheat_pct }}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.natgas_pct.id_for_label }}">EU NatGas (%)</label>
+          {{ form.natgas_pct }}
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.monsoon.id_for_label }}">Monsoon Flag</label>
+        {{ form.monsoon }}
+      </div>
+      <button type="submit" name="action" value="simulate" class="btn btn-primary">Simulate Shock</button>
+
+      <details class="collapsible">
+        <summary>Save Scenario to Database</summary>
+        <div class="form-stack mt-12">
+          <div class="field-group">
+            <label class="field-label" for="{{ form.save_name.id_for_label }}">Scenario Name</label>
+            {{ form.save_name }}
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="{{ form.save_notes.id_for_label }}">Notes</label>
+            {{ form.save_notes }}
+          </div>
+          <button type="submit" name="action" value="save" class="btn">Save Scenario Snapshot</button>
+        </div>
+      </details>
+    </form>
+  </div>
+
+  <div>
+    <div class="panel mb-12">
+      <div class="panel-header">
+        <h2 class="panel-title">Baseline vs Shocked Trajectory (1M &amp; 3M)</h2>
+        <span class="tag tag-forecast">Re-run Through Persisted Ensemble</span>
+      </div>
+      {{ chart_payload|json_script:"scenario-chart-data" }}
+      <div id="scenario-overlay-chart" class="chart-box-sm"></div>
+
+      <div class="table-wrap mt-12">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="num">Baseline P50</th>
+              <th class="num">Shocked P50</th>
+              <th class="num">Shocked 80% Band</th>
+              <th class="num">Delta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1M Forecast BDI</td>
+              <td class="num mono">{{ base_1m.p50|pts:0 }}</td>
+              <td class="num mono"><strong>{{ shock_1m.p50|pts:0 }}</strong></td>
+              <td class="num mono">{{ shock_1m.p10|pts:0 }} – {{ shock_1m.p90|pts:0 }}</td>
+              <td class="num mono {% if diff_1m >= 0 %}text-risk{% else %}text-good{% endif %}">{{ diff_1m|signed:1 }} pts</td>
+            </tr>
+            <tr>
+              <td>3M Forecast BDI</td>
+              <td class="num mono">{{ base_3m.p50|pts:0 }}</td>
+              <td class="num mono"><strong>{{ shock_3m.p50|pts:0 }}</strong></td>
+              <td class="num mono">{{ shock_3m.p10|pts:0 }} – {{ shock_3m.p90|pts:0 }}</td>
+              <td class="num mono {% if diff_3m >= 0 %}text-risk{% else %}text-good{% endif %}">{{ diff_3m|signed:1 }} pts</td>
+            </tr>
+            <tr>
+              <td>Hay Point -> Gangavaram Landed (1M)</td>
+              <td class="num mono">{% if ui_currency == 'INR' %}{{ base_landed_inr|inr:0 }}/t{% else %}{{ base_landed|usd:2 }}/t{% endif %}</td>
+              <td class="num mono"><strong>{% if ui_currency == 'INR' %}{{ shock_landed_inr|inr:0 }}/t{% else %}{{ shock_landed|usd:2 }}/t{% endif %}</strong></td>
+              <td class="num mono">VLSFO {% cur shock_vlsfo 0 "/t" %}</td>
+              <td class="num mono {% if diff_landed >= 0 %}text-risk{% else %}text-good{% endif %}">{% cur_signed diff_landed 2 "/t" %}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-12">
+  <div class="panel-header">
+    <h2 class="panel-title">Saved Scenarios (Select up to 3 to Compare)</h2>
+  </div>
+  <form method="get" action="/scenarios/compare/">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cmp</th>
+            <th>Name</th>
+            <th>Shocks</th>
+            <th class="num">1M P50</th>
+            <th class="num">3M P50</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sc in saved_scenarios %}
+            <tr>
+              <td><input type="checkbox" name="ids" value="{{ sc.id }}"></td>
+              <td><strong>{{ sc.name }}</strong><div class="field-help">{{ sc.notes|truncatechars:60 }}</div></td>
+              <td class="mono text-muted">
+                Brent {{ sc.shocks_json.brent_pct|signed:0 }}%, FX {{ sc.shocks_json.usd_inr_pct|signed:0 }}%, Ore {{ sc.shocks_json.iron_ore_pct|signed:0 }}%, Coal {{ sc.shocks_json.coal_pct|signed:0 }}%
+              </td>
+              <td class="num mono">{{ sc.result_1m_json.p50|pts:0 }}</td>
+              <td class="num mono">{{ sc.result_3m_json.p50|pts:0 }}</td>
+              <td class="mono">{{ sc.created_at|date:"d M H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-muted">No saved scenarios yet. Enter shocks and click "Save Scenario Snapshot".</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if saved_scenarios %}
+      <button type="submit" class="btn btn-sm mt-12">Compare Selected Scenarios (max 3)</button>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

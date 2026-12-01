@@ -1,0 +1,137 @@
+{% load fmt %}
+<div id="voyage-result-panel">
+  {% if form.errors %}
+    <div class="field-errors">
+      <strong>Voyage Rejected by Draft / Input Constraints:</strong>
+      {{ form.errors }}
+    </div>
+  {% elif calc_result and selected_route %}
+    {% if compat_note %}
+      <div class="notice-banner">
+        <span><strong>Port Restriction Notice:</strong> {{ compat_note }}</span>
+      </div>
+    {% endif %}
+
+    <div class="kpi-strip">
+      <div class="kpi-box">
+        <div class="kpi-top"><span class="kpi-label">Freight Rate</span><span class="tag tag-assumed">Modeled</span></div>
+        <div class="kpi-value">{% cur calc_result.freight_usd_mt 2 "/t" %}</div>
+        <div class="kpi-sub">TCE {% cur calc_result.tce_usd_day 0 "/d" %} &middot; {{ calc_result.voyage_days|floatformat:1 }} days</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-top"><span class="kpi-label">Landed (USD)</span><span class="tag tag-assumed">All-in</span></div>
+        <div class="kpi-value">{{ calc_result.landed_usd_mt|usd:2 }}/t</div>
+        <div class="kpi-sub">Parcel {{ eff_cargo|comma }} mt &middot; {{ selected_route.cargo_type|cargo_label }}</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-top"><span class="kpi-label">Landed (INR)</span><span class="tag tag-assumed">FX ₹{{ usd_inr_val|floatformat:2 }}</span></div>
+        <div class="kpi-value">{{ calc_result.landed_inr_mt|inr:0 }}/t</div>
+        <div class="kpi-sub">Total Parcel {% cur_parcel calc_result.total_parcel_usd %}</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-top"><span class="kpi-label">Bunker &amp; Weather</span><span class="tag">{{ bdi_label }}</span></div>
+        <div class="kpi-value">{% cur calc_result.vlsfo_usd_mt 0 "/t" %}</div>
+        <div class="kpi-sub">VLSFO &middot; {{ weather_label }} ({{ dem_days|floatformat:1 }}d dem)</div>
+      </div>
+    </div>
+
+    <div class="panel mb-12">
+      <div class="panel-header">
+        <h2 class="panel-title">Cost Waterfall — {{ selected_route.load_port.name }} -> {{ selected_route.discharge_port.name }} ({{ selected_route.distance_nm|comma }} nm)</h2>
+        <span class="tag">BDI {{ bdi_used|pts:0 }}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Basis / Formula</th>
+              <th class="num">Parcel ({% if ui_currency == 'INR' %}INR Cr{% else %}USD{% endif %})</th>
+              <th class="num">Per Tonne (USD/t)</th>
+              <th class="num">Per Tonne (INR/t)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. Cargo FOB Cost</td>
+              <td class="text-muted">Load port {{ selected_route.load_port.name }}</td>
+              <td class="num mono">—</td>
+              <td class="num mono">{{ calc_result.fob_usd_mt|usd:2 }}</td>
+              <td class="num mono">{{ calc_result.fob_usd_mt|to_inr:usd_inr_val }}</td>
+            </tr>
+            <tr>
+              <td>2a. Time Charter Hire</td>
+              <td class="text-muted mono">{% cur calc_result.tce_usd_day 0 "/d" %} x {{ calc_result.voyage_days|floatformat:1 }}d</td>
+              <td class="num mono">{% cur_parcel calc_result.hire_cost_usd %}</td>
+              <td class="num mono">—</td>
+              <td class="num mono">—</td>
+            </tr>
+            <tr>
+              <td>2b. Bunker Cost (VLSFO)</td>
+              <td class="text-muted mono">{{ calc_result.sea_days|floatformat:1 }}d sea + {{ calc_result.port_days|floatformat:1 }}d port @ {% cur calc_result.vlsfo_usd_mt 0 "/t" %}</td>
+              <td class="num mono">{% cur_parcel calc_result.bunker_cost_usd %}</td>
+              <td class="num mono">—</td>
+              <td class="num mono">—</td>
+            </tr>
+            <tr>
+              <td>2c. Port Costs &amp; Canal</td>
+              <td class="text-muted">Canal = {% cur calc_result.canal_cost_usd 0 "" %}</td>
+              <td class="num mono">{% cur_parcel calc_result.port_cost_usd %}</td>
+              <td class="num mono">—</td>
+              <td class="num mono">—</td>
+            </tr>
+            <tr>
+              <td><strong>2. Total Sea Freight</strong></td>
+              <td class="text-muted mono">Voyage cost / {{ eff_cargo|comma }} mt</td>
+              <td class="num mono"><strong>{% cur_parcel calc_result.total_voyage_cost_usd %}</strong></td>
+              <td class="num mono"><strong>{{ calc_result.freight_usd_mt|usd:2 }}</strong></td>
+              <td class="num mono"><strong>{{ calc_result.freight_usd_mt|to_inr:usd_inr_val }}</strong></td>
+            </tr>
+            <tr>
+              <td>3. Marine Insurance</td>
+              <td class="text-muted mono">{{ assumption.insurance_pct|floatformat:2 }}% of (FOB + Freight)</td>
+              <td class="num mono">—</td>
+              <td class="num mono">{{ calc_result.insurance_usd_mt|usd:2 }}</td>
+              <td class="num mono">{{ calc_result.insurance_usd_mt|to_inr:usd_inr_val }}</td>
+            </tr>
+            <tr>
+              <td>4. Discharge Port Handling</td>
+              <td class="text-muted">{{ selected_route.discharge_port.name }} terminal tariff</td>
+              <td class="num mono">—</td>
+              <td class="num mono">{{ calc_result.port_handling_usd_mt|usd:2 }}</td>
+              <td class="num mono">{{ calc_result.port_handling_usd_mt|to_inr:usd_inr_val }}</td>
+            </tr>
+            {% if calc_result.lightering_usd_mt > 0 %}
+              <tr>
+                <td>5. Sagar Offshore Lightering</td>
+                <td class="text-muted">Haldia 8.2m riverine surcharge</td>
+                <td class="num mono">—</td>
+                <td class="num mono">{{ calc_result.lightering_usd_mt|usd:2 }}</td>
+                <td class="num mono">{{ calc_result.lightering_usd_mt|to_inr:usd_inr_val }}</td>
+              </tr>
+            {% endif %}
+            <tr>
+              <td>6. Expected Demurrage Risk</td>
+              <td class="text-muted">{{ weather_label }} ({{ dem_days|floatformat:1 }}d)</td>
+              <td class="num mono">—</td>
+              <td class="num mono">{{ calc_result.demurrage_risk_usd_mt|usd:2 }}</td>
+              <td class="num mono">{{ calc_result.demurrage_risk_usd_mt|to_inr:usd_inr_val }}</td>
+            </tr>
+            <tr class="row-total">
+              <td>All-in Landed Cost at Discharge Port</td>
+              <td class="mono">FX ₹{{ usd_inr_val|floatformat:2 }}/USD</td>
+              <td class="num mono">{% cur_parcel calc_result.total_parcel_usd %}</td>
+              <td class="num mono">{{ calc_result.landed_usd_mt|usd:2 }}</td>
+              <td class="num mono">{{ calc_result.landed_inr_mt|inr:0 }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="kpi-sub mt-12">
+        <strong>Assumptions:</strong> {{ assumption.calibration_note }}
+      </div>
+    </div>
+  {% else %}
+    {% include "partials/_empty.html" %}
+  {% endif %}
+</div>

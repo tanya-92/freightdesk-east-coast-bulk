@@ -1,0 +1,15 @@
+Django>=5.1,<5.2
+pandas>=2.2
+numpy>=1.26
+statsmodels>=0.14
+scikit-learn>=1.5
+lightgbm>=4.5
+shap>=0.46
+joblib>=1.4
+matplotlib>=3.9
+jupyter>=1.1
+nbconvert>=7.16
+ipykernel>=6.29
+pytest>=8.3
+pytest-django>=4.9
+whitenoise>=6.8

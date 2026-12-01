@@ -1,0 +1,66 @@
+{% load fmt %}
+<div id="voyage-comparison-panel" class="mt-12" {% if oob %}hx-swap-oob="outerHTML"{% endif %}>
+  {% if not form.errors and calc_result and selected_route and comparison_rows %}
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">5-Port East Coast Comparison ({{ selected_route.load_port.name }})</h2>
+        <span class="tag">{{ selected_route.cargo_type|cargo_label }}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table table-comparison">
+          <thead>
+            <tr>
+              <th class="col-tight">Port</th>
+              <th class="num col-tight">Draft</th>
+              <th class="col-tight">Max Vessel</th>
+              <th class="num col-tight">Dist (nm)</th>
+              <th class="num col-tight">Parcel (mt)</th>
+              <th class="num col-tight">Freight ($/t)</th>
+              <th class="num col-tight">Landed ($/t)</th>
+              <th class="num col-tight">Landed (INR/t)</th>
+              <th class="col-status">Status / Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in comparison_rows %}
+              <tr class="{% if not r.allowed %}row-disabled{% endif %}">
+                <td class="col-tight"><strong>{{ r.port.name }}</strong></td>
+                <td class="num mono col-tight">{{ r.port.draft_m|floatformat:1 }}m</td>
+                <td class="col-tight">{{ r.port.max_vessel_class.name }}</td>
+                <td class="num mono col-tight">{{ r.route.distance_nm|comma }}</td>
+                {% if r.allowed %}
+                  <td class="num mono col-tight">{{ r.cargo_tonnes|comma }}</td>
+                  <td class="num mono col-tight">{{ r.result.freight_usd_mt|usd:2 }}</td>
+                  <td class="num mono col-tight"><strong>{{ r.result.landed_usd_mt|usd:2 }}</strong></td>
+                  <td class="num mono col-tight">{{ r.result.landed_inr_mt|inr:0 }}</td>
+                  <td>
+                    <div class="status-cell">
+                      {% if r.reason %}
+                        <span class="tag tag-assumed">Restricted</span>
+                        <span class="status-cell__text">{{ r.reason }}</span>
+                      {% else %}
+                        <span class="tag tag-good">Clear</span>
+                        <span class="status-cell__text">Full draft berth available.</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                {% else %}
+                  <td class="num mono col-tight">—</td>
+                  <td class="num mono col-tight">—</td>
+                  <td class="num mono col-tight">—</td>
+                  <td class="num mono col-tight">—</td>
+                  <td>
+                    <div class="status-cell">
+                      <span class="tag tag-risk">Blocked</span>
+                      <span class="status-cell__text">{{ r.reason }}</span>
+                    </div>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+</div>
